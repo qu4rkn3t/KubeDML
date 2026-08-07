@@ -1,0 +1,179 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: trainingjobs.training.kubedml.io
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.0
+spec:
+  group: training.kubedml.io
+  names:
+    kind: TrainingJob
+    listKind: TrainingJobList
+    plural: trainingjobs
+    singular: trainingjob
+    shortNames:
+    - tj
+    categories:
+    - training
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: true
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: Phase
+      type: string
+      jsonPath: .status.phase
+    - name: Framework
+      type: string
+      jsonPath: .spec.framework
+    - name: Workers
+      type: integer
+      jsonPath: .spec.workerSpec.replicas
+    - name: Restarts
+      type: integer
+      jsonPath: .status.restartCount
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          apiVersion:
+            type: string
+          kind:
+            type: string
+          metadata:
+            type: object
+          spec:
+            type: object
+            required:
+            - workerSpec
+            properties:
+              framework:
+                type: string
+                enum: [PyTorch, TensorFlow, JAX, MPI, Custom]
+                default: PyTorch
+              masterPort:
+                type: integer
+                format: int32
+                minimum: 1
+                maximum: 65535
+                default: 23456
+              enableElasticTraining:
+                type: boolean
+              masterSpec:
+                type: object
+                required: [template]
+                properties:
+                  replicas:
+                    type: integer
+                    format: int32
+                    minimum: 1
+                  restartPolicy:
+                    type: string
+                    enum: [Always, OnFailure, Never, ExitCode]
+                    default: OnFailure
+                  template:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+              workerSpec:
+                type: object
+                required: [template]
+                properties:
+                  replicas:
+                    type: integer
+                    format: int32
+                    minimum: 1
+                  restartPolicy:
+                    type: string
+                    enum: [Always, OnFailure, Never, ExitCode]
+                    default: OnFailure
+                  template:
+                    type: object
+                    x-kubernetes-preserve-unknown-fields: true
+              runPolicy:
+                type: object
+                properties:
+                  cleanPodPolicy:
+                    type: string
+                    enum: [All, Running, None]
+                    default: Running
+                  backoffLimit:
+                    type: integer
+                    format: int32
+                    minimum: 0
+                    default: 3
+                  ttlSecondsAfterFinished:
+                    type: integer
+                    format: int32
+                  activeDeadlineSeconds:
+                    type: integer
+                    format: int64
+                  schedulingPolicy:
+                    type: object
+                    properties:
+                      minAvailable:
+                        type: integer
+                        format: int32
+                      priorityClass:
+                        type: string
+                      topologyKey:
+                        type: string
+          status:
+            type: object
+            properties:
+              phase:
+                type: string
+              restartCount:
+                type: integer
+                format: int32
+              observedGeneration:
+                type: integer
+                format: int64
+              startTime:
+                type: string
+                format: date-time
+              completionTime:
+                type: string
+                format: date-time
+              lastReconcileTime:
+                type: string
+                format: date-time
+              replicaStatuses:
+                type: object
+                additionalProperties:
+                  type: object
+                  properties:
+                    active:
+                      type: integer
+                      format: int32
+                    succeeded:
+                      type: integer
+                      format: int32
+                    failed:
+                      type: integer
+                      format: int32
+              conditions:
+                type: array
+                items:
+                  type: object
+                  required: [type, status]
+                  properties:
+                    type:
+                      type: string
+                    status:
+                      type: string
+                    reason:
+                      type: string
+                    message:
+                      type: string
+                    lastUpdateTime:
+                      type: string
+                      format: date-time
+                    lastTransitionTime:
+                      type: string
+                      format: date-time

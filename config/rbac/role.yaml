@@ -1,0 +1,26 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubedml-controller
+rules:
+- apiGroups: [training.kubedml.io]
+  resources: [trainingjobs]
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [training.kubedml.io]
+  resources: [trainingjobs/status]
+  verbs: [get, update, patch]
+- apiGroups: [training.kubedml.io]
+  resources: [trainingjobs/finalizers]
+  verbs: [update]
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [""]
+  resources: [services]
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [""]
+  resources: [events]
+  verbs: [create, patch]
+- apiGroups: [coordination.k8s.io]
+  resources: [leases]
+  verbs: [get, list, watch, create, update, patch, delete]
